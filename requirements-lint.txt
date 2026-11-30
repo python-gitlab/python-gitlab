@@ -1,7 +1,7 @@
 -r requirements.txt
 argcomplete==2.0.0
 black==26.10.1
-commitizen==4.19.4
+commitizen==4.20.0
 flake8==7.5.0
 isort==9.0.2
 mypy==2.4.1
@@ -9,6 +9,6 @@ pylint==4.1.4
 pytest==9.2.0
 responses==0.26.3
 respx==0.23.1
-types-PyYAML==6.0.12.20261113
+types-PyYAML==6.0.12.20261122
 types-requests==2.33.0.20261030
-types-setuptools==84.2.0.20261104
+types-setuptools==84.2.0.20261122
