@@ -29,6 +29,18 @@ Get the list of wiki pages for a group. These do not contain the contents of the
 
     pages = group.wikis.list(get_all=True)
 
+.. warning::
+
+    The wiki list endpoints are not paginated on the GitLab server: they return
+    every page of the wiki in a single response and ignore any pagination
+    arguments. ``get_all=True`` therefore makes exactly one request, and
+    ``page`` or ``per_page`` have no effect. On a large wiki the single request
+    can take long enough to time out and fail as a whole, and there is no way to
+    retrieve the pages in smaller batches with the REST API. As an alternative,
+    the ``project.wikiPages`` GraphQL field is cursor-paginated. The ``first``
+    and ``after`` arguments of the connection let you fetch the pages in
+    batches; see :doc:`/api-usage-graphql`.
+
 Get a single wiki page for a project::
 
     page = project.wikis.get(page_slug)
