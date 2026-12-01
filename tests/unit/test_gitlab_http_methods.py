@@ -118,6 +118,42 @@ def test_http_request_with_retry_on_method_for_transient_failures(gl):
 
 
 @responses.activate
+@pytest.mark.parametrize("failure", ["transient_status", "connection_error"])
+def test_http_request_with_retry_on_method_keeps_upload_body(gl_retry, failure):
+    """A retried multipart upload must resend the file, not an exhausted stream."""
+    request_bodies: list[bytes] = []
+    url = "http://localhost/api/v4/projects/1/uploads"
+
+    def request_callback(request):
+        body = request.body
+        request_bodies.append(body.read() if hasattr(body, "read") else body)
+        if len(request_bodies) == 1:
+            if failure == "transient_status":
+                return (
+                    500,
+                    {"Content-Type": "application/json"},
+                    '{"message": "oops"}',
+                )
+            raise requests.ConnectionError("Connection aborted.")
+        return (
+            201,
+            {"Content-Type": "application/json"},
+            '{"url": "/uploads/1/a.txt"}',
+        )
+
+    responses.add_callback(method=responses.POST, url=url, callback=request_callback)
+
+    result = gl_retry.http_post(
+        "/projects/1/uploads", files={"file": ("a.txt", b"file content")}
+    )
+
+    assert result == {"url": "/uploads/1/a.txt"}
+    assert len(request_bodies) == 2
+    assert b"file content" in request_bodies[0]
+    assert b"file content" in request_bodies[1]
+
+
+@responses.activate
 def test_http_request_extra_headers(gl):
     path = "/projects/123/jobs/123456"
     url = "http://localhost/api/v4" + path
