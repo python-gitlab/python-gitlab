@@ -13,6 +13,7 @@ import gitlab
 import gitlab.config
 import gitlab.const
 import gitlab.exceptions
+import gitlab.graphql
 from gitlab import _backends, utils
 
 try:
@@ -26,6 +27,8 @@ try:
 except ImportError:  # pragma: no cover
     _GQL_INSTALLED = False
 
+if TYPE_CHECKING:
+    from gitlab.v4.objects.graphql import WikiPagesConnection
 
 REDIRECT_MSG = (
     "python-gitlab detected a {status_code} ({reason!r}) redirection. You must update "
@@ -130,6 +133,8 @@ class Gitlab:
 
         self._objects = objects
         self.user: objects.CurrentUser | None = None
+        self._graphql: GraphQL | None = None
+        self._graphql_token: str | None = None
 
         self.broadcastmessages = objects.BroadcastMessageManager(self)
         """See :class:`~gitlab.v4.objects.BroadcastMessageManager`"""
@@ -220,6 +225,9 @@ class Gitlab:
         return self
 
     def __exit__(self, *args: Any) -> None:
+        if self._graphql is not None:
+            self._graphql.__exit__()
+            self._graphql = None
         self.session.close()
 
     def __getstate__(self) -> dict[str, Any]:
@@ -239,6 +247,78 @@ class Gitlab:
         from gitlab.v4 import objects
 
         self._objects = objects
+
+    @property
+    def graphql(self) -> GraphQL:
+        """A GraphQL client with the token of this connection.
+
+        The GraphQL dependencies have to be installed with the ``graphql``
+        extra: ``pip install python-gitlab[graphql]``.
+
+        The client is created on first access and recreated when the token
+        changes, so it always uses the current token of this connection.
+        """
+        # NOTE: ``private_token`` and friends can be set after the connection
+        # was created, so the client is only kept while the token matches.
+        if self._graphql is None or self._graphql_token != self._graphql_auth_token:
+            if self._graphql is not None:
+                self._graphql.__exit__()
+            self._graphql_token = self._graphql_auth_token
+            self._graphql = GraphQL(
+                self._base_url,
+                token=self._graphql_auth_token,
+                ssl_verify=self.ssl_verify,
+                timeout=self.timeout,
+                max_retries=10,
+                retry_transient_errors=self.retry_transient_errors,
+            )
+        return self._graphql
+
+    @property
+    def _graphql_auth_token(self) -> str:
+        # The GraphQL API only accepts Authorization headers, which both the
+        # personal and the OAuth token are sent as.
+        return self.private_token or self.oauth_token or ""
+
+    def wikis(
+        self,
+        project_path: str,
+        page_size: int | None = None,
+        *,
+        content: bool = False,
+        web_url: bool = False,
+    ) -> WikiPagesConnection:
+        """The wiki pages of a project, cursor-paginated over GraphQL.
+
+        The REST wiki list returns every page of a wiki in a single response.
+        On a large wiki that request can take long enough to time out and fail
+        as a whole, and it cannot be split into smaller requests. This queries
+        the pages in batches instead.
+
+        Args:
+            project_path: The full path of the project.
+            page_size: The number of pages requested per round-trip.
+            content: Whether to request the content of the pages.
+            web_url: Whether to request the web URL of the pages.
+
+        Returns:
+            The wiki pages of the project, in the order of the server.
+
+        Raises:
+            ImportError: If the graphql dependencies are not installed
+
+        Examples:
+            .. code-block:: python
+
+                for page in gl.wikis(project_path='group/project'):
+                    print(page.slug, page.title)
+        """
+        from gitlab.v4.objects.graphql import WikiPagesConnection
+
+        # Imported here as the objects package imports this module.
+        return WikiPagesConnection(
+            self.graphql, project_path, page_size, content=content, web_url=web_url
+        )
 
     @property
     def url(self) -> str:
@@ -1355,6 +1435,41 @@ class GraphQL(_BaseGraphQL):
     def __exit__(self, *args: Any) -> None:
         self._http_client.close()
 
+    def execute_query(
+        self,
+        query: gitlab.graphql.GraphQLConnection[Any] | str,
+        variables: dict[str, Any],
+    ) -> dict[str, Any]:
+        """Execute a query and return its data.
+
+        Args:
+            query: The GraphQL document, or the connection that produced it.
+            variables: The values for the variables of the query.
+
+        Returns:
+            The data returned by the server.
+
+        Raises:
+            GitlabAuthenticationError: If authentication is not correct
+            GitlabGraphQLError: If the server returns errors
+            GitlabHttpError: If the server cannot be reached or refuses the call
+            GitlabParsingError: If the result contains no data
+        """
+        document = (
+            query.query
+            if isinstance(query, gitlab.graphql.GraphQLConnection)
+            else query
+        )
+        result = self.execute(document, variable_values=variables)
+
+        # gql returns the ``data`` of the response without its envelope, and
+        # raises on errors, so its keys belong to the caller's selection.
+        if not isinstance(result, dict):
+            raise gitlab.exceptions.GitlabParsingError(
+                error_message="The query returned no data"
+            )
+        return result
+
     def execute(self, request: str, *args: Any, **kwargs: Any) -> Any:
         parsed_document = self._gql(request)
         retry = utils.Retry(
@@ -1366,6 +1481,8 @@ class GraphQL(_BaseGraphQL):
         while True:
             try:
                 result = self._client.execute(parsed_document, *args, **kwargs)
+            except gql.transport.exceptions.TransportQueryError as e:
+                raise gitlab.exceptions.GitlabGraphQLError(e.errors or []) from e
             except gql.transport.exceptions.TransportServerError as e:
                 if retry.handle_retry_on_status(
                     status_code=e.code, headers=self._transport.response_headers
@@ -1438,6 +1555,8 @@ class AsyncGraphQL(_BaseGraphQL):
                 result = await self._client.execute_async(
                     parsed_document, *args, **kwargs
                 )
+            except gql.transport.exceptions.TransportQueryError as e:
+                raise gitlab.exceptions.GitlabGraphQLError(e.errors or []) from e
             except gql.transport.exceptions.TransportServerError as e:
                 if retry.handle_retry_on_status(
                     status_code=e.code, headers=self._transport.response_headers

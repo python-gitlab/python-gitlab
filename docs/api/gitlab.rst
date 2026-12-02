@@ -20,6 +20,14 @@ Module contents
     :undoc-members:
     :show-inheritance:
 
+.. autoclass:: gitlab.GraphQL
+    :members: execute_query
+    :show-inheritance:
+
+.. autoclass:: gitlab.AsyncGraphQL
+    :members: execute
+    :show-inheritance:
+
 
 Subpackages
 -----------
@@ -59,6 +67,14 @@ gitlab.const module
 -------------------
 
 .. automodule:: gitlab.const
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+gitlab.graphql module
+---------------------
+
+.. automodule:: gitlab.graphql
     :members:
     :undoc-members:
     :show-inheritance:

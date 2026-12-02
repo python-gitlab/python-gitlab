@@ -18,6 +18,7 @@
 import warnings
 
 import gitlab.config  # noqa: F401
+import gitlab.graphql  # noqa: F401
 from gitlab._version import (  # noqa: F401
     __author__,
     __copyright__,

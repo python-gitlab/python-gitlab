@@ -29,6 +29,7 @@ from .feature_flags import *
 from .features import *
 from .files import *
 from .geo_nodes import *
+from .graphql import *
 from .group_access_tokens import *
 from .groups import *
 from .hooks import *
