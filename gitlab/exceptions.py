@@ -62,6 +62,19 @@ class GitlabHttpError(GitlabError):
     pass
 
 
+class GitlabGraphQLError(GitlabError):
+    """Raised when the GraphQL API returns errors.
+
+    The errors returned by the server are available in ``errors``.
+    """
+
+    def __init__(self, errors: list[dict[str, Any]]) -> None:
+        self.errors = errors
+        super().__init__(
+            error_message="; ".join(error.get("message", "") for error in errors)
+        )
+
+
 class GitlabListError(GitlabOperationError):
     pass
 
@@ -374,6 +387,7 @@ __all__ = [
     "GitlabError",
     "GitlabFollowError",
     "GitlabGetError",
+    "GitlabGraphQLError",
     "GitlabGroupTransferError",
     "GitlabHeadError",
     "GitlabHookTestError",
