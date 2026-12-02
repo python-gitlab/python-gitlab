@@ -41,6 +41,37 @@ class JobTokenAuth(TokenAuth, AuthBase):
         return r
 
 
+class GitlabRequestsSession(requests.Session):
+    """A ``requests.Session`` that keeps GitLab tokens on the original origin.
+
+    ``requests`` removes the ``Authorization`` header when a redirect leads to
+    another origin, but it does not know that the ``PRIVATE-TOKEN`` and
+    ``JOB-TOKEN`` headers are credentials. Remove them in the same cases.
+    """
+
+    TOKEN_HEADERS: tuple[str, ...] = ("PRIVATE-TOKEN", "JOB-TOKEN")
+
+    def rebuild_auth(
+        self, prepared_request: PreparedRequest, response: requests.Response
+    ) -> None:
+        # The `requests` type stubs do not annotate these two methods
+        super().rebuild_auth(  # type: ignore[no-untyped-call]
+            prepared_request=prepared_request, response=response
+        )
+
+        old_url = response.request.url
+        new_url = prepared_request.url
+        if (
+            old_url is None
+            or new_url is None
+            or self.should_strip_auth(  # type: ignore[no-untyped-call]
+                old_url=old_url, new_url=new_url
+            )
+        ):
+            for header in self.TOKEN_HEADERS:
+                prepared_request.headers.pop(header, None)
+
+
 @dataclasses.dataclass
 class SendData:
     content_type: str
@@ -85,7 +116,7 @@ class RequestsResponse(protocol.BackendResponse):
 
 class RequestsBackend(protocol.Backend):
     def __init__(self, session: requests.Session | None = None) -> None:
-        self._client: requests.Session = session or requests.Session()
+        self._client: requests.Session = session or GitlabRequestsSession()
 
     @property
     def client(self) -> requests.Session:
