@@ -18,6 +18,7 @@
 import warnings
 
 import gitlab.config  # noqa: F401
+from gitlab._backends import GitlabRequestsSession  # noqa: F401
 from gitlab._version import (  # noqa: F401
     __author__,
     __copyright__,
@@ -41,6 +42,7 @@ __all__ = [
     "__version__",
     "Gitlab",
     "GitlabList",
+    "GitlabRequestsSession",
     "AsyncGraphQL",
     "GraphQL",
 ]

@@ -6,16 +6,16 @@ Using a custom session
 ----------------------
 
 python-gitlab relies on ``requests.Session`` objects to perform all the
-HTTP requests to the GitLab servers.
+HTTP requests to the GitLab servers. By default it uses a
+``gitlab.GitlabRequestsSession``, which is a ``requests.Session`` subclass.
 
 You can provide a custom session to create ``gitlab.Gitlab`` objects:
 
 .. code-block:: python
 
    import gitlab
-   import requests
 
-   session = requests.Session()
+   session = gitlab.GitlabRequestsSession()
    gl = gitlab.Gitlab(session=session)
 
    # or when instantiating from configuration files
@@ -23,6 +23,18 @@ You can provide a custom session to create ``gitlab.Gitlab`` objects:
 
 Reference:
 https://requests.readthedocs.io/en/latest/user/advanced/#session-objects
+
+.. warning::
+
+   ``GitlabRequestsSession`` removes the ``PRIVATE-TOKEN`` and ``JOB-TOKEN``
+   headers when a request is redirected to a different host, port or scheme,
+   the same way ``requests`` removes the ``Authorization`` header. The only
+   change of scheme that keeps them is an upgrade from HTTP to HTTPS on the
+   default ports.
+
+   A plain ``requests.Session`` does not do this, and sends your private or job
+   token to the redirect target. Build your custom session from
+   ``GitlabRequestsSession`` to keep this protection.
 
 Context manager
 ---------------
@@ -48,14 +60,14 @@ python-gitlab reads credentials from ``.netrc`` files via the ``requests`` backe
 only if you do not provide any other type of authentication yourself.
 
 If you'd like to disable reading netrc files altogether, you can follow `Using a custom session`_
-and explicitly set ``trust_env=False`` as described in the ``requests`` documentation.
+and explicitly set ``trust_env`` to ``False`` as described in the ``requests`` documentation.
 
 .. code-block:: python
 
    import gitlab
-   import requests
 
-   session = requests.Session(trust_env=False)
+   session = gitlab.GitlabRequestsSession()
+   session.trust_env = False
    gl = gitlab.Gitlab(session=session)
 
 Reference:
@@ -93,9 +105,8 @@ The following sample illustrates how to use a client-side certificate:
 .. code-block:: python
 
    import gitlab
-   import requests
 
-   session = requests.Session()
+   session = gitlab.GitlabRequestsSession()
    session.cert = ('/path/to/client.cert', '/path/to/client.key')
    gl = gitlab.Gitlab(url, token, api_version=4, session=session)
 
