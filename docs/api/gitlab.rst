@@ -21,11 +21,11 @@ Module contents
     :show-inheritance:
 
 .. autoclass:: gitlab.GraphQL
-    :members:
+    :members: execute_query
     :show-inheritance:
 
 .. autoclass:: gitlab.AsyncGraphQL
-    :members:
+    :members: execute
     :show-inheritance:
 
 
@@ -71,18 +71,18 @@ gitlab.const module
     :undoc-members:
     :show-inheritance:
 
-gitlab.exceptions module
-------------------------
-
-.. automodule:: gitlab.exceptions
-    :members:
-    :undoc-members:
-    :show-inheritance:
-
 gitlab.graphql module
 ---------------------
 
 .. automodule:: gitlab.graphql
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+gitlab.exceptions module
+------------------------
+
+.. automodule:: gitlab.exceptions
     :members:
     :undoc-members:
     :show-inheritance:

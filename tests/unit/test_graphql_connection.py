@@ -24,6 +24,33 @@ query($fullPath: ID!, $first: Int, $after: String) {
 }
 """
 
+DEVICES_DOCUMENT = """
+query($after: String, $first: Int) {
+  runners {
+    nodes {
+      id
+    }
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+  }
+}
+"""
+
+
+def devices_response(
+    ids: list[int], has_next_page: bool, end_cursor: str | None
+) -> dict[str, Any]:
+    return {
+        "data": {
+            "runners": {
+                "nodes": [{"id": id_} for id_ in ids],
+                "pageInfo": {"hasNextPage": has_next_page, "endCursor": end_cursor},
+            }
+        }
+    }
+
 
 def wiki_pages_response(
     nodes: list[dict[str, Any]], has_next_page: bool, end_cursor: str | None
@@ -331,6 +358,44 @@ def test_connection_raises_on_http_errors(gl_with: Any):
     gl = gl_with(handler)
     with pytest.raises(gitlab.GitlabAuthenticationError):
         list(wiki_pages(gl, {"fullPath": "group/project"}))
+
+
+def test_connection_serves_any_connection_of_the_schema(gl_with: Any):
+    """A connection with no path below a project, selecting entries by name."""
+    server = FakeServer([{"slug": "home", "title": "Home"}])
+    gl = gl_with(server)
+    connection = GraphQLConnection(
+        gl.graphql,
+        DOCUMENT,
+        {"fullPath": "group/project"},
+        path=("project", "wikiPages"),
+        end_cursor="after",
+        page_size_variable="first",
+    )
+    assert list(connection) == [{"slug": "home", "title": "Home"}]
+    assert server.requests[0]["variables"] == {
+        "fullPath": "group/project",
+        "after": None,
+    }
+
+
+def test_connection_uses_custom_variable_names(gl_with: Any):
+    sent: list[dict[str, Any]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        sent.append(json.loads(request.content))
+        return httpx.Response(200, json=devices_response([1, 2], False, None))
+
+    connection = GraphQLConnection(
+        gl_with(handler).graphql,
+        DEVICES_DOCUMENT,
+        path=("runners",),
+        page_size=1,
+        end_cursor="cursor",
+        page_size_variable="limit",
+    )
+    assert list(connection) == [{"id": 1}, {"id": 2}]
+    assert sent[0]["variables"] == {"cursor": None, "limit": 1}
 
 
 def test_execute_query_returns_the_data(gl: gitlab.Gitlab):

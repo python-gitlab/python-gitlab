@@ -14,6 +14,9 @@ References
   + :class:`gitlab.v4.objects.GroupWiki`
   + :class:`gitlab.v4.objects.GroupWikiManager`
   + :attr:`gitlab.v4.objects.Group.wikis`
+  + :class:`gitlab.v4.objects.WikiPage`
+  + :class:`gitlab.v4.objects.WikiPagesConnection`
+  + :meth:`gitlab.Gitlab.wikis`
 
 * GitLab API for Projects: https://docs.gitlab.com/api/wikis
 * GitLab API for Groups: https://docs.gitlab.com/api/group_wikis
@@ -37,9 +40,13 @@ Get the list of wiki pages for a group. These do not contain the contents of the
     ``page`` or ``per_page`` have no effect. On a large wiki the single request
     can take long enough to time out and fail as a whole, and there is no way to
     retrieve the pages in smaller batches with the REST API. As an alternative,
-    the ``project.wikiPages`` GraphQL field is cursor-paginated. The ``first``
-    and ``after`` arguments of the connection let you fetch the pages in
-    batches; see :doc:`/api-usage-graphql`.
+    the ``project.wikiPages`` GraphQL field is cursor-paginated; see
+    :doc:`/api-usage-graphql` and :meth:`gitlab.Gitlab.wikis`:
+
+    .. code-block:: python
+
+        for page in gl.wikis(project_path='group/project', page_size=50):
+            print(page.slug, page.title)
 
 Get a single wiki page for a project::
 

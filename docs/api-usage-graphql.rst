@@ -136,3 +136,15 @@ and it is capped at 100 entries.
 A connection nested deeper in the result is addressed the same way: give the
 path to it, for example ``path=('project', 'mergeRequest', 'diffs')`` for a
 connection below the merge request of a project.
+
+Wikis
+-----
+
+The wiki list endpoint of the REST API is not paginated, so the wiki pages of a
+project are fetched through a connection of the API:
+:meth:`gitlab.Gitlab.wikis` builds a :class:`gitlab.v4.objects.WikiPagesConnection`
+for a project path, with the content and the web URL of the pages on request::
+
+    for page in gl.wikis('group/project', page_size=50):
+        print(page.slug, page.title)
+
