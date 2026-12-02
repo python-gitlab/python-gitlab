@@ -72,3 +72,13 @@ Get the result of a query using the async client:
     """
 
     result = await async_gq.execute(query)
+
+.. _graphql-errors:
+
+Errors
+======
+
+Errors returned by the server are raised as
+:class:`~gitlab.exceptions.GitlabGraphQLError`, with the errors of the server in
+its ``errors`` attribute. It is a :class:`~gitlab.exceptions.GitlabError`, so it
+can be handled together with the other exceptions of the library.
