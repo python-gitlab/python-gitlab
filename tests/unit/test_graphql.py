@@ -114,3 +114,33 @@ async def test_async_graphql_raises_on_401_response(
     respx_mock.post(api_url).mock(return_value=httpx.Response(401))
     with pytest.raises(gitlab.GitlabAuthenticationError):
         await gl_async_gql.execute("query {currentUser {id}}")
+
+
+def test_graphql_raises_on_server_errors(
+    api_url: str, gl_gql: gitlab.GraphQL, respx_mock: respx.MockRouter
+):
+    respx_mock.post(api_url).mock(
+        return_value=httpx.Response(
+            200,
+            json={"data": None, "errors": [{"message": "The resource does not exist"}]},
+        )
+    )
+    with pytest.raises(gitlab.GitlabGraphQLError) as error:
+        gl_gql.execute("query {currentUser {id}}")
+    assert error.value.errors == [{"message": "The resource does not exist"}]
+    assert "The resource does not exist" in str(error.value)
+
+
+@pytest.mark.anyio
+async def test_async_graphql_raises_on_server_errors(
+    api_url: str, gl_async_gql: gitlab.AsyncGraphQL, respx_mock: respx.MockRouter
+):
+    respx_mock.post(api_url).mock(
+        return_value=httpx.Response(
+            200,
+            json={"data": None, "errors": [{"message": "The resource does not exist"}]},
+        )
+    )
+    with pytest.raises(gitlab.GitlabGraphQLError) as error:
+        await gl_async_gql.execute("query {currentUser {id}}")
+    assert error.value.errors == [{"message": "The resource does not exist"}]

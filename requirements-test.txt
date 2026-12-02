@@ -2,6 +2,7 @@
 anyio==4.16.0
 build==1.6.1
 coverage==7.17.4
+gql[httpx]==4.4.0
 pytest-console-scripts==1.4.1
 pytest-cov==7.1.0
 pytest-github-actions-annotate-failures==0.4.2

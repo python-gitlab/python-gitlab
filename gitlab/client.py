@@ -1366,6 +1366,8 @@ class GraphQL(_BaseGraphQL):
         while True:
             try:
                 result = self._client.execute(parsed_document, *args, **kwargs)
+            except gql.transport.exceptions.TransportQueryError as e:
+                raise gitlab.exceptions.GitlabGraphQLError(e.errors or []) from e
             except gql.transport.exceptions.TransportServerError as e:
                 if retry.handle_retry_on_status(
                     status_code=e.code, headers=self._transport.response_headers
@@ -1438,6 +1440,8 @@ class AsyncGraphQL(_BaseGraphQL):
                 result = await self._client.execute_async(
                     parsed_document, *args, **kwargs
                 )
+            except gql.transport.exceptions.TransportQueryError as e:
+                raise gitlab.exceptions.GitlabGraphQLError(e.errors or []) from e
             except gql.transport.exceptions.TransportServerError as e:
                 if retry.handle_retry_on_status(
                     status_code=e.code, headers=self._transport.response_headers
