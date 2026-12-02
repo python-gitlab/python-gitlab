@@ -13,6 +13,7 @@ import gitlab
 import gitlab.config
 import gitlab.const
 import gitlab.exceptions
+import gitlab.graphql
 from gitlab import _backends, utils
 
 try:
@@ -130,6 +131,8 @@ class Gitlab:
 
         self._objects = objects
         self.user: objects.CurrentUser | None = None
+        self._graphql: GraphQL | None = None
+        self._graphql_token: str | None = None
 
         self.broadcastmessages = objects.BroadcastMessageManager(self)
         """See :class:`~gitlab.v4.objects.BroadcastMessageManager`"""
@@ -220,6 +223,9 @@ class Gitlab:
         return self
 
     def __exit__(self, *args: Any) -> None:
+        if self._graphql is not None:
+            self._graphql.__exit__()
+            self._graphql = None
         self.session.close()
 
     def __getstate__(self) -> dict[str, Any]:
@@ -239,6 +245,38 @@ class Gitlab:
         from gitlab.v4 import objects
 
         self._objects = objects
+
+    @property
+    def graphql(self) -> GraphQL:
+        """A GraphQL client with the token of this connection.
+
+        The GraphQL dependencies have to be installed with the ``graphql``
+        extra: ``pip install python-gitlab[graphql]``.
+
+        The client is created on first access and recreated when the token
+        changes, so it always uses the current token of this connection.
+        """
+        # NOTE: ``private_token`` and friends can be set after the connection
+        # was created, so the client is only kept while the token matches.
+        if self._graphql is None or self._graphql_token != self._graphql_auth_token:
+            if self._graphql is not None:
+                self._graphql.__exit__()
+            self._graphql_token = self._graphql_auth_token
+            self._graphql = GraphQL(
+                self._base_url,
+                token=self._graphql_auth_token,
+                ssl_verify=self.ssl_verify,
+                timeout=self.timeout,
+                max_retries=10,
+                retry_transient_errors=self.retry_transient_errors,
+            )
+        return self._graphql
+
+    @property
+    def _graphql_auth_token(self) -> str:
+        # The GraphQL API only accepts Authorization headers, which both the
+        # personal and the OAuth token are sent as.
+        return self.private_token or self.oauth_token or ""
 
     @property
     def url(self) -> str:
@@ -1354,6 +1392,41 @@ class GraphQL(_BaseGraphQL):
 
     def __exit__(self, *args: Any) -> None:
         self._http_client.close()
+
+    def execute_query(
+        self,
+        query: gitlab.graphql.GraphQLConnection[Any] | str,
+        variables: dict[str, Any],
+    ) -> dict[str, Any]:
+        """Execute a query and return its data.
+
+        Args:
+            query: The GraphQL document, or the connection that produced it.
+            variables: The values for the variables of the query.
+
+        Returns:
+            The data returned by the server.
+
+        Raises:
+            GitlabAuthenticationError: If authentication is not correct
+            GitlabGraphQLError: If the server returns errors
+            GitlabHttpError: If the server cannot be reached or refuses the call
+            GitlabParsingError: If the result contains no data
+        """
+        document = (
+            query.query
+            if isinstance(query, gitlab.graphql.GraphQLConnection)
+            else query
+        )
+        result = self.execute(document, variable_values=variables)
+
+        # gql returns the ``data`` of the response without its envelope, and
+        # raises on errors, so its keys belong to the caller's selection.
+        if not isinstance(result, dict):
+            raise gitlab.exceptions.GitlabParsingError(
+                error_message="The query returned no data"
+            )
+        return result
 
     def execute(self, request: str, *args: Any, **kwargs: Any) -> Any:
         parsed_document = self._gql(request)

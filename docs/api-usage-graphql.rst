@@ -82,3 +82,57 @@ Errors returned by the server are raised as
 :class:`~gitlab.exceptions.GitlabGraphQLError`, with the errors of the server in
 its ``errors`` attribute. It is a :class:`~gitlab.exceptions.GitlabError`, so it
 can be handled together with the other exceptions of the library.
+
+.. _graphql-pagination:
+
+Pagination
+==========
+
+The client does not paginate automatically. Connections of the GraphQL API
+return one page at a time, with a ``pageInfo`` that tells whether there are more
+entries and the cursor of the last one.
+
+:class:`gitlab.graphql.GraphQLConnection` wraps a document that selects one
+connection and follows the cursor until the server reports that there are no
+more entries. It fetches one page per round-trip, so the page size does not have
+to divide the number of entries exactly. The connection can be nested anywhere
+in the result, and the path tells it where:
+
+.. code-block:: python
+
+    from gitlab.graphql import GraphQLConnection
+
+    document = """
+    query($fullPath: ID!, $after: String) {
+      project(fullPath: $fullPath) {
+        wikiPages(first: 50, after: $after) {
+          pageInfo {
+            hasNextPage
+            endCursor
+          }
+          nodes {
+            slug
+            title
+          }
+        }
+      }
+    }
+    """
+
+    wiki_pages = GraphQLConnection(
+        gl.graphql,
+        document,
+        {'fullPath': 'group/project'},
+        path=('project', 'wikiPages'),
+        end_cursor='after',
+    )
+    for page in wiki_pages:
+        print(page['slug'], page['title'])
+
+The pages fetched so far stay available in :attr:`~gitlab.graphql.GraphQLConnection.nodes`.
+A page size is only sent to the server when a connection is created with one,
+and it is capped at 100 entries.
+
+A connection nested deeper in the result is addressed the same way: give the
+path to it, for example ``path=('project', 'mergeRequest', 'diffs')`` for a
+connection below the merge request of a project.

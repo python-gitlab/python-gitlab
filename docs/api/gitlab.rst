@@ -20,6 +20,14 @@ Module contents
     :undoc-members:
     :show-inheritance:
 
+.. autoclass:: gitlab.GraphQL
+    :members:
+    :show-inheritance:
+
+.. autoclass:: gitlab.AsyncGraphQL
+    :members:
+    :show-inheritance:
+
 
 Subpackages
 -----------
@@ -67,6 +75,14 @@ gitlab.exceptions module
 ------------------------
 
 .. automodule:: gitlab.exceptions
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+gitlab.graphql module
+---------------------
+
+.. automodule:: gitlab.graphql
     :members:
     :undoc-members:
     :show-inheritance:
