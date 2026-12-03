@@ -2,6 +2,29 @@
 
 All versions below are listed in reverse chronological order.
 
+## v9.0.1 (2026-12-03)
+
+### Bug Fixes
+
+- **api**: Strip GitLab token headers on cross-origin redirects
+  ([`cd238c1`](https://github.com/python-gitlab/python-gitlab/commit/cd238c1af052f1936e8b85c2181934409026f654))
+
+- **cli**: Expose the required job artifact path
+  ([`22c70f8`](https://github.com/python-gitlab/python-gitlab/commit/22c70f8fcfb990b79c746cfb61f394171d63eb45))
+
+### Documentation
+
+- **wikis**: Say the wiki list is not paginated
+  ([`c5b345f`](https://github.com/python-gitlab/python-gitlab/commit/c5b345f998c3d74cffbe49a77410e611a376bcb3))
+
+### Additional Release Information
+
+- **api**: The PRIVATE-TOKEN and JOB-TOKEN headers are no longer sent when a request is redirected
+  to a different host, port or scheme. A request that relied on the token reaching the redirect
+  target, for example a GitLab instance that redirects to a new hostname, is no longer authenticated
+  there. Use the new URL when creating the Gitlab object.
+
+
 ## v9.0.0 (2026-11-28)
 
 ### Features
