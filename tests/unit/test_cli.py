@@ -14,7 +14,12 @@ from gitlab.exceptions import GitlabError
 from gitlab.mixins import CreateMixin, UpdateMixin
 from gitlab.types import RequiredOptional
 from gitlab.v4 import cli as v4_cli
-from gitlab.v4.objects import ProjectJobManager
+from gitlab.v4.objects import (
+    GroupExportManager,
+    ProjectJobManager,
+    ProjectMergeRequestApprovalStateManager,
+    ProjectStorageManager,
+)
 
 
 @pytest.mark.parametrize(
@@ -152,6 +157,75 @@ def test_project_job_artifact_cli_requires_path() -> None:
         cli._get_parser().parse_args(
             ["project-job", "artifact", "--project-id", "1", "--id", "2"]
         )
+    assert error.value.code == 2
+
+
+@responses.activate
+def test_group_export_download_cli_without_id(gl: gitlab.Gitlab) -> None:
+    args = cli._get_parser().parse_args(["group-export", "download", "--group-id", "1"])
+    url = "http://localhost/api/v4/groups/1/export/download"
+    responses.add(responses.GET, url, body=b"export")
+
+    with mock.patch.object(GroupExportManager, "_path", GroupExportManager._path):
+        result = v4_cli.GitlabCLI(
+            gl, args.gitlab_resource, args.resource_action, {"group_id": args.group_id}
+        ).run()
+
+    assert result == b"export"
+    assert len(responses.calls) == 1
+
+
+@pytest.mark.parametrize("verbose", [False, True])
+@pytest.mark.parametrize(
+    "mgr_cls,argv,url,content",
+    [
+        (
+            ProjectStorageManager,
+            ["project-storage", "get", "--project-id", "1"],
+            "http://localhost/api/v4/projects/1/storage",
+            {"project_id": 1, "disk_path": "@hashed/6b/86"},
+        ),
+        (
+            ProjectMergeRequestApprovalStateManager,
+            [
+                "project-merge-request-approval-state",
+                "get",
+                "--project-id",
+                "1",
+                "--mr-iid",
+                "2",
+            ],
+            "http://localhost/api/v4/projects/1/merge_requests/2/approval_state",
+            {"approval_rules_overwritten": False, "rules": []},
+        ),
+    ],
+)
+@responses.activate
+def test_get_without_id_cli_does_not_require_id(
+    gl: gitlab.Gitlab,
+    capsys: pytest.CaptureFixture[str],
+    mgr_cls: type,
+    argv: list[str],
+    url: str,
+    content: dict[str, object],
+    verbose: bool,
+) -> None:
+    args = vars(cli._get_parser().parse_args(argv))
+    parent_args = {k: args[k] for k in mgr_cls._from_parent_attrs}
+    responses.add(responses.GET, url, json=content)
+
+    with mock.patch.object(mgr_cls, "_path", mgr_cls._path):
+        v4_cli.run(gl, argv[0], "get", parent_args, verbose, "legacy", [])
+
+    assert len(responses.calls) == 1
+    if verbose:
+        key = next(iter(content))
+        assert f"{key.replace('_', '-')}: " in capsys.readouterr().out
+
+
+def test_get_with_id_cli_requires_id() -> None:
+    with pytest.raises(SystemExit) as error:
+        cli._get_parser().parse_args(["project-job", "get", "--project-id", "1"])
     assert error.value.code == 2
 
 
