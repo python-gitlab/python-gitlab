@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import re
+from collections.abc import AsyncIterator, Iterator
 from typing import Any, BinaryIO, cast, TYPE_CHECKING
 from urllib import parse
 
@@ -1313,6 +1314,57 @@ class _BaseGraphQL:
             "verify": self._ssl_verify,
         }
 
+    @staticmethod
+    def _parse_page(
+        data: Any, path: tuple[str, ...], seen: set[str | None]
+    ) -> tuple[list[dict[str, Any]], str | None]:
+        """Return the entries of a page and the cursor of the next page.
+
+        Args:
+            data: The data returned by the query.
+            path: The keys to follow to find the connection.
+            seen: The cursors already used, to detect a page that does not
+                advance.
+
+        Raises:
+            GitlabGraphQLParsingError: If the result has no connection at the
+                path, the connection does not carry the ``nodes`` and
+                ``pageInfo`` needed to continue, or more entries are reported
+                without a new cursor
+        """
+        connection: Any = data
+        for key in path:
+            connection = connection.get(key) if isinstance(connection, dict) else None
+        page_info = connection.get("pageInfo") if isinstance(connection, dict) else None
+        nodes = connection.get("nodes") if isinstance(connection, dict) else None
+        if (
+            not isinstance(page_info, dict)
+            or "hasNextPage" not in page_info
+            or not isinstance(nodes, list)
+        ):
+            raise gitlab.exceptions.GitlabGraphQLParsingError(
+                f"The query returned no {'.'.join(path)} with nodes and "
+                "pageInfo. The resource may not exist or you may not "
+                "have access to it.",
+                path,
+            )
+        if not page_info["hasNextPage"]:
+            return nodes, None
+
+        cursor = page_info.get("endCursor")
+        if not cursor:
+            raise gitlab.exceptions.GitlabGraphQLParsingError(
+                "The connection reports more entries without a cursor", path
+            )
+        if cursor in seen:
+            raise gitlab.exceptions.GitlabGraphQLParsingError(
+                f"The connection reports more entries without a new cursor: "
+                f"{cursor}",
+                path,
+            )
+        seen.add(cursor)
+        return nodes, cursor
+
 
 class GraphQL(_BaseGraphQL):
     def __init__(
@@ -1354,6 +1406,53 @@ class GraphQL(_BaseGraphQL):
 
     def __exit__(self, *args: Any) -> None:
         self._http_client.close()
+
+    def paginate(
+        self,
+        request: str,
+        variables: dict[str, Any] | None = None,
+        *,
+        path: tuple[str, ...],
+        cursor_variable: str = "after",
+    ) -> Iterator[dict[str, Any]]:
+        """Fetch every page of a connection and yield its entries.
+
+        Connections of the schema return one page at a time, with a
+        ``pageInfo`` that tells whether there are more entries and the cursor
+        of the last one. The query is run once per page, with the cursor of the
+        previous page, so the page size never has to divide the number of
+        entries exactly.
+
+        Args:
+            request: The GraphQL document, selecting one connection with its
+                ``pageInfo`` and ``nodes``, and the cursor as a variable.
+            variables: The values of the variables of the document.
+            path: The keys to follow in the result to find the connection.
+
+        Keyword Args:
+            cursor_variable: The name of the variable that holds the cursor.
+
+        Yields:
+            The entries of the connection, in order.
+
+        Raises:
+            GitlabGraphQLError: If the server returns errors
+            GitlabHttpError: If the server cannot be reached or refuses the call
+            GitlabGraphQLParsingError: If the result has no connection at the
+                path, or the connection does not carry the ``nodes`` and
+                ``pageInfo`` needed to continue
+        """
+        variables = dict(variables or {})
+        if cursor_variable not in variables:
+            variables[cursor_variable] = None
+        seen = {variables[cursor_variable]}
+        while True:
+            data = self.execute(request, variable_values=variables)
+            nodes, cursor = self._parse_page(data, path, seen)
+            yield from nodes
+            if cursor is None:
+                return
+            variables[cursor_variable] = cursor
 
     def execute(self, request: str, *args: Any, **kwargs: Any) -> Any:
         parsed_document = self._gql(request)
@@ -1426,6 +1525,31 @@ class AsyncGraphQL(_BaseGraphQL):
 
     async def __aexit__(self, *args: Any) -> None:
         await self._http_client.aclose()
+
+    async def paginate(
+        self,
+        request: str,
+        variables: dict[str, Any] | None = None,
+        *,
+        path: tuple[str, ...],
+        cursor_variable: str = "after",
+    ) -> AsyncIterator[dict[str, Any]]:
+        """Fetch every page of a connection and yield its entries.
+
+        See :meth:`GraphQL.paginate` for the arguments and the errors.
+        """
+        variables = dict(variables or {})
+        if cursor_variable not in variables:
+            variables[cursor_variable] = None
+        seen = {variables[cursor_variable]}
+        while True:
+            data = await self.execute(request, variable_values=variables)
+            nodes, cursor = self._parse_page(data, path, seen)
+            for node in nodes:
+                yield node
+            if cursor is None:
+                return
+            variables[cursor_variable] = cursor
 
     async def execute(self, request: str, *args: Any, **kwargs: Any) -> Any:
         parsed_document = self._gql(request)
