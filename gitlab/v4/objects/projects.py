@@ -1327,7 +1327,7 @@ class ProjectPullMirrorManager(
 
 
 class ProjectStorage(RefreshMixin, RESTObject):
-    pass
+    _id_attr = None
 
 
 class ProjectStorageManager(GetWithoutIdMixin[ProjectStorage]):

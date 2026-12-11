@@ -648,6 +648,12 @@ def test_get_project_storage(project, resp_get_project_storage):
     assert storage.disk_path == "/disk/path"
 
 
+def test_refresh_project_storage(project, resp_get_project_storage):
+    storage = project.storage.get()
+    storage.refresh()
+    assert len(resp_get_project_storage.calls) == 2
+
+
 def test_archive_project(project, resp_archive_project):
     project.archive()
 
