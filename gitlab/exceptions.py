@@ -73,6 +73,27 @@ class GitlabGraphQLError(GitlabError):
         super().__init__(
             error_message="; ".join(error.get("message", "") for error in errors)
         )
+        # Keep the constructor arguments so that the error can be unpickled.
+        self.args = (errors,)
+
+
+class GitlabGraphQLParsingError(GitlabGraphQLError, GitlabParsingError):
+    """Raised when a GraphQL result has no usable connection.
+
+    The query succeeded, but the result has no connection at the requested
+    path, or the connection does not carry the ``nodes`` and ``pageInfo``
+    needed to paginate. A missing connection is expected when the resource
+    does not exist or is not accessible.
+
+    It is both a :class:`GitlabGraphQLError` and a
+    :class:`GitlabParsingError`.
+    """
+
+    def __init__(self, error_message: str, path: tuple[str, ...]) -> None:
+        self.path = path
+        super().__init__([{"message": error_message}])
+        # Keep the constructor arguments so that the error can be unpickled.
+        self.args = (error_message, path)
 
 
 class GitlabListError(GitlabOperationError):
@@ -388,6 +409,7 @@ __all__ = [
     "GitlabFollowError",
     "GitlabGetError",
     "GitlabGraphQLError",
+    "GitlabGraphQLParsingError",
     "GitlabGroupTransferError",
     "GitlabHeadError",
     "GitlabHookTestError",
