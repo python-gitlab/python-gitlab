@@ -160,3 +160,20 @@ def test_update_release(release, resp_update_release):
     release.save()
     assert release.name == release_name
     assert release.description == release_description
+
+
+@pytest.mark.parametrize("tag", ["v1.0.0", "release/v1.0.0"])
+@responses.activate
+def test_delete_release(project, tag):
+    release = project.releases.get(tag, lazy=True)
+    url = f"http://localhost/api/v4/projects/1/releases/{tag.replace('/', '%2F')}"
+    responses.add(
+        responses.DELETE,
+        url,
+        status=204,
+        match=[responses.matchers.query_param_matcher({"sudo": "admin"})],
+    )
+
+    release.delete(sudo="admin")
+
+    assert len(responses.calls) == 1

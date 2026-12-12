@@ -12,7 +12,7 @@ __all__ = [
 ]
 
 
-class ProjectRelease(SaveMixin, RESTObject):
+class ProjectRelease(ObjectDeleteMixin, SaveMixin, RESTObject):
     _id_attr = "tag_name"
 
     links: ProjectReleaseLinkManager

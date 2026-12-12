@@ -41,7 +41,7 @@ Create a release for a project tag::
 Delete a release::
 
     # via its tag name from project attributes
-    release = project.releases.delete('v1.2.3')
+    project.releases.delete('v1.2.3')
 
     # delete object directly
     release.delete()
