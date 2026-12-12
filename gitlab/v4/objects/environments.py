@@ -58,6 +58,32 @@ class ProjectEnvironmentManager(
     _update_attrs = RequiredOptional(optional=("name", "external_url"))
     _list_filters = ("name", "search", "states")
 
+    @cli.register_custom_action(
+        cls_names="ProjectEnvironmentManager", required=("before",)
+    )
+    @exc.on_http_error(exc.GitlabStopError)
+    def stop_stale(
+        self, before: str, **kwargs: Any
+    ) -> dict[str, Any] | requests.Response:
+        """Stop environments last modified or deployed to before a date.
+
+        Protected environments are excluded by GitLab.
+
+        Args:
+            before: Cutoff date in ISO 8601 format, between ten years ago
+                and one week ago.
+            **kwargs: Extra options to send to the server (e.g. sudo)
+
+        Raises:
+            GitlabAuthenticationError: If authentication is not correct
+            GitlabStopError: If the operation failed
+
+        Returns:
+            A dict containing the server's confirmation message.
+        """
+        path = f"{self.path}/stop_stale"
+        return self.gitlab.http_post(path, post_data={"before": before}, **kwargs)
+
 
 class ProjectProtectedEnvironment(ObjectDeleteMixin, RESTObject):
     _id_attr = "name"
