@@ -43,6 +43,7 @@ from .labels import *
 from .ldap import *
 from .member_roles import *
 from .members import *
+from .merge_request_approval_settings import *
 from .merge_request_approvals import *
 from .merge_requests import *
 from .merge_trains import *
