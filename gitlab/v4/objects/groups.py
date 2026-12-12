@@ -29,6 +29,7 @@ from .clusters import GroupClusterManager  # noqa: F401
 from .container_registry import GroupRegistryRepositoryManager  # noqa: F401
 from .custom_attributes import GroupCustomAttributeManager  # noqa: F401
 from .deploy_tokens import GroupDeployTokenManager  # noqa: F401
+from .environments import GroupProtectedEnvironmentManager  # noqa: F401
 from .epics import GroupEpicManager  # noqa: F401
 from .export_import import GroupExportManager, GroupImportManager  # noqa: F401
 from .group_access_tokens import GroupAccessTokenManager  # noqa: F401
@@ -104,6 +105,7 @@ class Group(SaveMixin, ObjectDeleteMixin, RESTObject):
     projects: GroupProjectManager
     shared_projects: SharedProjectManager
     protectedbranches: GroupProtectedBranchManager
+    protected_environments: GroupProtectedEnvironmentManager
     pushrules: GroupPushRulesManager
     registry_repositories: GroupRegistryRepositoryManager
     runners: GroupRunnerManager
