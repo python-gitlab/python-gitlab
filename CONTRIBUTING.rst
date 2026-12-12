@@ -46,6 +46,34 @@ We believe this approach helps us focus our efforts effectively and empowers
 the community to contribute directly to the areas they are most passionate
 about.
 
+Automated AI Contributions
+--------------------------
+
+We do not accept automated AI contributions. This includes pull requests,
+issues, and comments that are generated and submitted by AI tools or agents
+without meaningful human involvement.
+
+Reviewing a contribution takes real time and effort from a small group of
+volunteer maintainers. We are glad to spend that time on work a person has
+invested in, but we cannot justify spending it on submissions that nobody took
+the time to write, understand, or verify.
+
+**Such contributions can, and likely will, be closed without comment.**
+
+This policy is not a ban on using AI tools. If you use them to assist your
+work, you are welcome to contribute, provided that you:
+
+* Have read and understood every change you are submitting.
+* Have tested the change and confirmed that it works.
+* Are able to explain the change and respond to review feedback yourself.
+
+You are responsible for everything you submit, regardless of how it was
+produced.
+
+Likewise, reviewers may use AI tools to help with code reviews. The same
+principle applies: the reviewer remains responsible for the feedback they
+provide.
+
 Development workflow
 --------------------
 
