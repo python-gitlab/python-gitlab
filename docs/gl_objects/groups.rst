@@ -488,3 +488,51 @@ Examples
 Create group service account (only allowed at top level group)::
 
     group.serviceaccount.create({'name': 'group-service-account', 'username': 'group-service-account'})
+
+
+Group integrations
+==================
+
+Group integrations require GitLab 17.9 or later and the Maintainer or Owner role.
+They apply to a group and its subgroups.
+
+Reference
+---------
+
+* :class:`gitlab.v4.objects.GroupIntegration`
+* :class:`gitlab.v4.objects.GroupIntegrationManager`
+* :attr:`gitlab.v4.objects.Group.integrations`
+* GitLab API: https://docs.gitlab.com/api/group_integrations/
+
+Examples
+--------
+
+List active integrations and get one by its slug::
+
+    integrations = group.integrations.list(get_all=True)
+    integration = group.integrations.get('external-wiki')
+
+Use a lazy object to configure an integration that has not been enabled yet::
+
+    integration = group.integrations.get('external-wiki', lazy=True)
+    integration.external_wiki_url = 'https://wiki.example.com'
+    integration.save()
+
+Update an enabled integration::
+
+    integration.external_wiki_url = 'https://new-wiki.example.com'
+    integration.save()
+
+You can also update an integration directly, for example to inherit its settings
+from the parent group or instance::
+
+    group.integrations.update('external-wiki', {'use_inherited_settings': True})
+
+Disable an integration::
+
+    group.integrations.delete('external-wiki')
+    # or, using an existing object
+    integration.delete()
+
+Available slugs and configuration fields depend on the integration and GitLab
+version. Consult the GitLab API reference for the fields accepted by each service.

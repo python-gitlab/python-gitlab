@@ -17,6 +17,8 @@ from gitlab.mixins import (
 )
 
 __all__ = [
+    "GroupIntegration",
+    "GroupIntegrationManager",
     "ProjectIntegration",
     "ProjectIntegrationManager",
     "ProjectService",
@@ -282,3 +284,18 @@ class ProjectService(ProjectIntegration):
 
 class ProjectServiceManager(ProjectIntegrationManager):
     _obj_cls = ProjectService
+
+
+class GroupIntegration(SaveMixin, ObjectDeleteMixin, RESTObject):
+    _id_attr = "slug"
+
+
+class GroupIntegrationManager(
+    GetMixin[GroupIntegration],
+    UpdateMixin[GroupIntegration],
+    DeleteMixin[GroupIntegration],
+    ListMixin[GroupIntegration],
+):
+    _path = "/groups/{group_id}/integrations"
+    _from_parent_attrs = {"group_id": "id"}
+    _obj_cls = GroupIntegration
