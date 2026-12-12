@@ -43,4 +43,12 @@ Stop an environment::
 
     environment.stop()
 
+Stop stale environments last modified or deployed to before a cutoff date::
+
+    project.environments.stop_stale('2025-07-08T00:00:00Z')
+
+GitLab requires an ISO 8601 date between ten years ago and one week ago.
+Protected environments are excluded. The response confirms that stopping the
+environments was requested.
+
 To manage protected environments, see :doc:`/gl_objects/protected_environments`.
