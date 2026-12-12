@@ -1242,6 +1242,27 @@ class ProjectForkManager(CreateMixin[ProjectFork], ListMixin[ProjectFork]):
 
 class ProjectRemoteMirror(ObjectDeleteMixin, SaveMixin, RESTObject):
     @cli.register_custom_action(cls_names="ProjectRemoteMirror")
+    @exc.on_http_error(exc.GitlabGetError)
+    def public_key(self, **kwargs: Any) -> dict[str, Any]:
+        """Retrieve the public key of a remote mirror using SSH authentication.
+
+        Args:
+            **kwargs: Extra options to send to the server (e.g. sudo)
+
+        Raises:
+            GitlabAuthenticationError: If authentication is not correct
+            GitlabGetError: If the public key cannot be retrieved
+
+        Returns:
+            A dict containing the mirror's public key.
+        """
+        path = f"{self.manager.path}/{self.encoded_id}/public_key"
+        result = self.manager.gitlab.http_get(path, **kwargs)
+        if TYPE_CHECKING:
+            assert isinstance(result, dict)
+        return result
+
+    @cli.register_custom_action(cls_names="ProjectRemoteMirror")
     @exc.on_http_error(exc.GitlabCreateError)
     def sync(self, **kwargs: Any) -> dict[str, Any] | requests.Response:
         """Force push mirror update.
