@@ -40,3 +40,9 @@ Delete an existing remote mirror::
 Force push mirror update::
 
   mirror.sync()
+
+Retrieve the public key of a mirror configured with ``auth_method='ssh_public_key'``
+(GitLab 17.9 and later)::
+
+    key = mirror.public_key()
+    print(key['public_key'])

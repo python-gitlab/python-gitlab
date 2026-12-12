@@ -5,6 +5,7 @@ GitLab API: https://docs.gitlab.com/ce/api/remote_mirrors.html
 import pytest
 import responses
 
+from gitlab.exceptions import GitlabGetError
 from gitlab.v4.objects import ProjectRemoteMirror
 
 
@@ -93,3 +94,31 @@ def test_sync_project_remote_mirror(project, resp_remote_mirrors):
     mirror = project.remote_mirrors.create({"url": "https://example.com"})
     response = mirror.sync()
     assert response.status_code == 204
+
+
+def test_remote_mirror_public_key(project, resp_remote_mirrors):
+    result = {"public_key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAITestKey"}
+    resp_remote_mirrors.add(
+        responses.GET,
+        "http://localhost/api/v4/projects/1/remote_mirrors/1/public_key",
+        json=result,
+        match=[responses.matchers.query_param_matcher({"sudo": "admin"})],
+    )
+    mirror = project.remote_mirrors.list()[0]
+
+    assert mirror.public_key(sudo="admin") == result
+    assert mirror.id == 1
+    assert mirror.enabled is True
+
+
+def test_remote_mirror_public_key_error(project, resp_remote_mirrors):
+    resp_remote_mirrors.add(
+        responses.GET,
+        "http://localhost/api/v4/projects/1/remote_mirrors/1/public_key",
+        json={"message": "404 Not Found"},
+        status=404,
+    )
+    mirror = project.remote_mirrors.list()[0]
+
+    with pytest.raises(GitlabGetError, match="404 Not Found"):
+        mirror.public_key()
