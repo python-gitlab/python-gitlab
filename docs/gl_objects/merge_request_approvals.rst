@@ -163,3 +163,52 @@ Create a MR-level MR approval rule::
        "user_ids": [105],
        "group_ids": [653, 654],
    })
+
+Merge request approval settings
+===============================
+
+Reference
+---------
+
+* v4 API:
+
+  + :class:`gitlab.v4.objects.GroupMergeRequestApprovalSettings`
+  + :class:`gitlab.v4.objects.GroupMergeRequestApprovalSettingsManager`
+  + :attr:`gitlab.v4.objects.Group.merge_request_approval_settings`
+  + :class:`gitlab.v4.objects.ProjectMergeRequestApprovalSettings`
+  + :class:`gitlab.v4.objects.ProjectMergeRequestApprovalSettingsManager`
+  + :attr:`gitlab.v4.objects.Project.merge_request_approval_settings`
+
+* GitLab API: https://docs.gitlab.com/api/merge_request_approval_settings/
+
+Examples
+--------
+
+Read group approval settings, including whether a setting is locked or inherited::
+
+    group = gl.groups.get(group_id, lazy=True)
+    settings = group.merge_request_approval_settings.get()
+    print(settings.allow_author_approval['value'])
+    print(settings.allow_author_approval['locked'])
+    print(settings.allow_author_approval['inherited_from'])
+
+Update a group setting by assigning the desired boolean value::
+
+    settings.allow_author_approval = False
+    settings.save()
+
+Read and update project approval settings::
+
+    project = gl.projects.get(project_id, lazy=True)
+    settings = project.merge_request_approval_settings.get()
+    settings.retain_approvals_on_push = False
+    settings.selective_code_owner_removals = True
+    settings.save()
+
+.. note::
+
+    This API requires GitLab Premium or Ultimate, the Owner role for groups,
+    and the Maintainer role for projects. Responses contain dictionaries with
+    ``value``, ``locked``, and ``inherited_from`` keys, while updates accept
+    boolean values. After saving, the attributes contain the response
+    dictionaries again. Inherited, locked settings cannot be overridden.

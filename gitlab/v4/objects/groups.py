@@ -43,6 +43,7 @@ from .members import (  # noqa: F401
     GroupMemberAllManager,
     GroupMemberManager,
 )
+from .merge_request_approval_settings import GroupMergeRequestApprovalSettingsManager
 from .merge_request_approvals import GroupApprovalRuleManager
 from .merge_requests import GroupMergeRequestManager  # noqa: F401
 from .milestones import GroupMilestoneManager  # noqa: F401
@@ -97,6 +98,7 @@ class Group(SaveMixin, ObjectDeleteMixin, RESTObject):
     member_roles: GroupMemberRoleManager
     members: GroupMemberManager
     members_all: GroupMemberAllManager
+    merge_request_approval_settings: GroupMergeRequestApprovalSettingsManager
     mergerequests: GroupMergeRequestManager
     milestones: GroupMilestoneManager
     notificationsettings: GroupNotificationSettingsManager
