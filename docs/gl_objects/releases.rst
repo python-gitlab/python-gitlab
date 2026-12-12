@@ -54,6 +54,27 @@ Delete a release::
     Also be aware that most of the capabilities of the endpoint were not accessible with
     ``CI_JOB_TOKEN`` until Gitlab version 14.5.
 
+Downloading release assets
+==========================
+
+Download an asset using the ``direct_asset_path`` assigned to its release link::
+
+    release = project.releases.get('v1.2.3', lazy=True)
+    content = release.download('/bin/asset.zip')
+
+The path may include a leading slash. Paths and tag names are URL-encoded, and
+HTTP redirects to the asset location are followed.
+
+Stream a large asset to a file::
+
+    with open('asset.zip', 'wb') as output:
+        release.download('/bin/asset.zip', streamed=True, action=output.write)
+
+Or process chunks with an iterator::
+
+    for chunk in release.download('/bin/asset.zip', iterator=True, chunk_size=8192):
+        process(chunk)
+
 Project release links
 =====================
 
