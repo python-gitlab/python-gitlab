@@ -1443,7 +1443,7 @@ class AsyncGraphQL(_BaseGraphQL):
             except gql.transport.exceptions.TransportQueryError as e:
                 raise gitlab.exceptions.GitlabGraphQLError(e.errors or []) from e
             except gql.transport.exceptions.TransportServerError as e:
-                if retry.handle_retry_on_status(
+                if await retry.async_handle_retry_on_status(
                     status_code=e.code, headers=self._transport.response_headers
                 ):
                     continue
