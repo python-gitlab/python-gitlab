@@ -267,3 +267,63 @@ def test_legacy_display_with_long_repr_truncates(fake_object_long_repr):
         printer.display(fake_object_long_repr, obj=fake_object_long_repr)
 
     assert len(mocked.call_args.args[0]) < 80
+
+
+@pytest.mark.parametrize("resource", ["group", "project", "user"])
+@pytest.mark.parametrize("value", ["customer", ""])
+@responses.activate
+def test_custom_attribute_set_cli(gl, resource, value):
+    command = f"{resource}-custom-attribute"
+    args = cli._get_parser().parse_args(
+        [
+            command,
+            "set",
+            f"--{resource}-id",
+            "1",
+            "--key",
+            "billing/code",
+            "--value",
+            value,
+            "--sudo",
+            "123",
+        ]
+    )
+    responses.add(
+        responses.PUT,
+        f"http://localhost/api/v4/{resource}s/1/custom_attributes/billing%2Fcode",
+        json={"key": "billing/code", "value": value},
+        match=[
+            responses.matchers.json_params_matcher({"value": value}),
+            responses.matchers.query_param_matcher({"sudo": "123"}),
+        ],
+    )
+    manager_cls = getattr(
+        gitlab.v4.objects, f"{resource.title()}CustomAttributeManager"
+    )
+    with mock.patch.object(manager_cls, "_path", manager_cls._path):
+        result = v4_cli.GitlabCLI(
+            gl,
+            args.gitlab_resource,
+            args.resource_action,
+            {
+                f"{resource}_id": getattr(args, f"{resource}_id"),
+                "key": args.key,
+                "value": args.value,
+                "sudo": args.sudo,
+            },
+        ).run()
+    assert result.key == "billing/code"
+    assert result.value == value
+
+
+@pytest.mark.parametrize("resource", ["group", "project", "user"])
+@pytest.mark.parametrize("missing", ["key", "value"])
+def test_custom_attribute_set_cli_requires_arguments(resource, missing, capsys):
+    args = [f"{resource}-custom-attribute", "set", f"--{resource}-id", "1"]
+    args.extend(["--value", "customer"] if missing == "key" else ["--key", "billing"])
+    with pytest.raises(SystemExit) as error:
+        cli._get_parser().parse_args(args)
+    assert error.value.code == 2
+    assert (
+        f"the following arguments are required: --{missing}" in capsys.readouterr().err
+    )

@@ -331,6 +331,15 @@ class UpdateMixin(base.RESTManager[base.TObjCls]):
 
 
 class SetMixin(base.RESTManager[base.TObjCls]):
+    @cli.register_custom_action(
+        cls_names=(
+            "GroupCustomAttributeManager",
+            "ProjectCustomAttributeManager",
+            "UserCustomAttributeManager",
+        ),
+        required=("key", "value"),
+        help="Create or update a custom attribute",
+    )
     @exc.on_http_error(exc.GitlabSetError)
     def set(self, key: str, value: str, **kwargs: Any) -> base.TObjCls:
         """Create or update the object.

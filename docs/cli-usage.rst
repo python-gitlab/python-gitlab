@@ -373,3 +373,19 @@ Afterwards you can enable completion for gitlab:
 .. code-block:: console
 
    eval "$(register-python-argcomplete gitlab)"
+
+
+Custom attributes
+=================
+
+Administrators can create or update custom attributes on groups, projects and
+users with the ``set`` action:
+
+.. code-block:: console
+
+    $ gitlab group-custom-attribute set --group-id 1 --key customer --value example
+    $ gitlab project-custom-attribute set --project-id 2 --key customer --value example
+    $ gitlab user-custom-attribute set --user-id 3 --key customer --value example
+
+Both ``--key`` and ``--value`` are required. Pass ``--value ""`` to set an empty
+string; use the ``delete`` action to remove an attribute.
