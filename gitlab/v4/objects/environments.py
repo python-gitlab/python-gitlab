@@ -9,6 +9,7 @@ from gitlab import exceptions as exc
 from gitlab.base import RESTObject
 from gitlab.mixins import (
     CreateMixin,
+    CRUDMixin,
     DeleteMixin,
     ObjectDeleteMixin,
     RetrieveMixin,
@@ -18,6 +19,8 @@ from gitlab.mixins import (
 from gitlab.types import ArrayAttribute, RequiredOptional
 
 __all__ = [
+    "GroupProtectedEnvironment",
+    "GroupProtectedEnvironmentManager",
     "ProjectEnvironment",
     "ProjectEnvironmentManager",
     "ProjectProtectedEnvironment",
@@ -75,5 +78,23 @@ class ProjectProtectedEnvironmentManager(
     _create_attrs = RequiredOptional(
         required=("name", "deploy_access_levels"),
         optional=("required_approval_count", "approval_rules"),
+    )
+    _types = {"deploy_access_levels": ArrayAttribute, "approval_rules": ArrayAttribute}
+
+
+class GroupProtectedEnvironment(SaveMixin, ObjectDeleteMixin, RESTObject):
+    _id_attr = "name"
+    _repr_attr = "name"
+
+
+class GroupProtectedEnvironmentManager(CRUDMixin[GroupProtectedEnvironment]):
+    _path = "/groups/{group_id}/protected_environments"
+    _obj_cls = GroupProtectedEnvironment
+    _from_parent_attrs = {"group_id": "id"}
+    _create_attrs = RequiredOptional(
+        required=("name", "deploy_access_levels"), optional=("approval_rules",)
+    )
+    _update_attrs = RequiredOptional(
+        optional=("deploy_access_levels", "required_approval_count", "approval_rules")
     )
     _types = {"deploy_access_levels": ArrayAttribute, "approval_rules": ArrayAttribute}
