@@ -63,6 +63,10 @@ __all__ = [
     "GroupDescendantGroupManager",
     "GroupLDAPGroupLink",
     "GroupLDAPGroupLinkManager",
+    "GroupSharedGroup",
+    "GroupSharedGroupManager",
+    "GroupInvitedGroup",
+    "GroupInvitedGroupManager",
     "GroupSubgroup",
     "GroupSubgroupManager",
     "GroupSAMLGroupLink",
@@ -103,6 +107,8 @@ class Group(SaveMixin, ObjectDeleteMixin, RESTObject):
     packages: GroupPackageManager
     projects: GroupProjectManager
     shared_projects: SharedProjectManager
+    shared_groups: GroupSharedGroupManager
+    invited_groups: GroupInvitedGroupManager
     protectedbranches: GroupProtectedBranchManager
     pushrules: GroupPushRulesManager
     registry_repositories: GroupRegistryRepositoryManager
@@ -398,6 +404,38 @@ class GroupDescendantGroupManager(SubgroupBaseManager[GroupDescendantGroup]):
 
     _path = "/groups/{group_id}/descendant_groups"
     _obj_cls = GroupDescendantGroup
+
+
+class GroupSharedGroup(RESTObject):
+    _repr_attr = "name"
+
+
+class GroupSharedGroupManager(ListMixin[GroupSharedGroup]):
+    _path = "/groups/{group_id}/groups/shared"
+    _obj_cls = GroupSharedGroup
+    _from_parent_attrs = {"group_id": "id"}
+    _list_filters = (
+        "skip_groups",
+        "search",
+        "order_by",
+        "sort",
+        "visibility",
+        "min_access_level",
+        "with_custom_attributes",
+    )
+    _types = {"skip_groups": types.ArrayAttribute}
+
+
+class GroupInvitedGroup(RESTObject):
+    _repr_attr = "name"
+
+
+class GroupInvitedGroupManager(ListMixin[GroupInvitedGroup]):
+    _path = "/groups/{group_id}/invited_groups"
+    _obj_cls = GroupInvitedGroup
+    _from_parent_attrs = {"group_id": "id"}
+    _list_filters = ("search", "min_access_level", "relation", "with_custom_attributes")
+    _types = {"relation": types.ArrayAttribute}
 
 
 class GroupLDAPGroupLink(RESTObject):

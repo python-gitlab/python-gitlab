@@ -103,6 +103,38 @@ Share/unshare the group with a group::
     group.share(group2.id, gitlab.const.AccessLevel.DEVELOPER)
     group.unshare(group2.id)
 
+Shared and invited groups
+=========================
+
+Reference
+---------
+
+* :class:`gitlab.v4.objects.GroupSharedGroup`
+* :class:`gitlab.v4.objects.GroupSharedGroupManager`
+* :attr:`gitlab.v4.objects.Group.shared_groups`
+* :class:`gitlab.v4.objects.GroupInvitedGroup`
+* :class:`gitlab.v4.objects.GroupInvitedGroupManager`
+* :attr:`gitlab.v4.objects.Group.invited_groups`
+
+Examples
+--------
+
+List groups into which this group has been invited::
+
+    shared_groups = group.shared_groups.list(get_all=True)
+
+List groups invited into this group::
+
+    invited_groups = group.invited_groups.list(get_all=True)
+
+Filter the results::
+
+    shared_groups = group.shared_groups.list(skip_groups=[123, 456], get_all=True)
+    invited_groups = group.invited_groups.list(relation=['direct'], get_all=True)
+
+These objects support listing only. To modify a returned group, get a
+:class:`~gitlab.v4.objects.Group` object using ``gl.groups.get(group_id)``.
+
 Import / Export
 ===============
 
