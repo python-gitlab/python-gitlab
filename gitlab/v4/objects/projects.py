@@ -91,6 +91,7 @@ from .repositories import RepositoryMixin
 from .resource_groups import ProjectResourceGroupManager
 from .runners import ProjectRunnerManager  # noqa: F401
 from .secure_files import ProjectSecureFileManager  # noqa: F401
+from .security_settings import ProjectSecuritySettingsManager  # noqa: F401
 from .service_accounts import ProjectServiceAccountManager  # noqa: F401
 from .snippets import ProjectSnippetManager  # noqa: F401
 from .statistics import (  # noqa: F401
@@ -251,6 +252,7 @@ class Project(
     pull_mirror: ProjectPullMirrorManager
     repositories: ProjectRegistryRepositoryManager
     runners: ProjectRunnerManager
+    security_settings: ProjectSecuritySettingsManager
     secure_files: ProjectSecureFileManager
     service_accounts: ProjectServiceAccountManager
     services: ProjectServiceManager

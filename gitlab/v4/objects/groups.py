@@ -51,6 +51,7 @@ from .packages import GroupPackageManager  # noqa: F401
 from .projects import GroupProjectManager, SharedProjectManager  # noqa: F401
 from .push_rules import GroupPushRulesManager
 from .runners import GroupRunnerManager  # noqa: F401
+from .security_settings import GroupSecuritySettingsManager  # noqa: F401
 from .service_accounts import GroupServiceAccountManager  # noqa: F401
 from .statistics import GroupIssuesStatisticsManager  # noqa: F401
 from .variables import GroupVariableManager  # noqa: F401
@@ -107,6 +108,7 @@ class Group(SaveMixin, ObjectDeleteMixin, RESTObject):
     pushrules: GroupPushRulesManager
     registry_repositories: GroupRegistryRepositoryManager
     runners: GroupRunnerManager
+    security_settings: GroupSecuritySettingsManager
     subgroups: GroupSubgroupManager
     variables: GroupVariableManager
     wikis: GroupWikiManager

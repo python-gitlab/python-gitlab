@@ -63,6 +63,7 @@ API examples
    gl_objects/repository_tags
    gl_objects/resource_groups
    gl_objects/search
+   gl_objects/security_settings
    gl_objects/secure_files
    gl_objects/service_accounts
    gl_objects/settings
