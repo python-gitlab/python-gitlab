@@ -20,6 +20,16 @@ Module contents
     :undoc-members:
     :show-inheritance:
 
+.. autoclass:: gitlab.GraphQL
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+.. autoclass:: gitlab.AsyncGraphQL
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
 
 Subpackages
 -----------
