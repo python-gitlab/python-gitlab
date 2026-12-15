@@ -150,21 +150,23 @@ def test_paginate_fetches_a_nested_connection(
       }
     }
     """
-    next_page = gl_gql.execute(
-        discussions_query,
-        variable_values={
-            "fullPath": project.path_with_namespace,
-            "iid": str(merge_request.iid),
-            "after": end_cursor,
-        },
+    # The merge request can also hold discussions of system notes, so the
+    # inner connection is followed to its end instead of for exactly one page.
+    remaining = list(
+        gl_gql.paginate(
+            discussions_query,
+            {
+                "fullPath": project.path_with_namespace,
+                "iid": str(merge_request.iid),
+                "after": end_cursor,
+            },
+            path=("project", "mergeRequest", "discussions"),
+        )
     )
-    next_discussions = next_page["project"]["mergeRequest"]["discussions"]
-    assert next_discussions["pageInfo"]["hasNextPage"] is False
 
     bodies = [
         note["body"]
-        for page in (discussions, next_discussions)
-        for discussion in page["nodes"]
+        for discussion in discussions["nodes"] + remaining
         for note in discussion["notes"]["nodes"]
     ]
-    assert sorted(bodies) == ["first note", "second note"]
+    assert {"first note", "second note"}.issubset(bodies)

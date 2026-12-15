@@ -37,9 +37,10 @@ Get the list of wiki pages for a group. These do not contain the contents of the
     ``page`` or ``per_page`` have no effect. On a large wiki the single request
     can take long enough to time out and fail as a whole, and there is no way to
     retrieve the pages in smaller batches with the REST API. As an alternative,
-    the ``project.wikiPages`` GraphQL field is cursor-paginated. The ``first``
-    and ``after`` arguments of the connection let you fetch the pages in
-    batches; see :doc:`/api-usage-graphql`.
+    the ``project.wikiPages`` GraphQL field is cursor-paginated, and
+    :meth:`gitlab.GraphQL.paginate` fetches it in batches; see
+    :ref:`graphql-pagination` for an example that lists the wiki pages of a
+    project.
 
 Get a single wiki page for a project::
 
