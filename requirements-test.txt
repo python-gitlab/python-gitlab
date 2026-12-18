@@ -5,7 +5,7 @@ coverage==7.18.0
 gql[httpx]==4.4.0
 pytest-console-scripts==1.4.1
 pytest-cov==7.1.0
-pytest-github-actions-annotate-failures==0.4.2
+pytest-github-actions-annotate-failures==0.4.3
 pytest==9.2.0
 PyYaml==6.0.4
 responses==0.26.3
