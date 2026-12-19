@@ -102,3 +102,39 @@ set it at the given position and move the following lists up a position::
 Delete a list::
 
     b_list.delete()
+
+Group epic boards
+=================
+
+Epic boards show the epics of a group, organized in lists. Only read access
+is available through the API.
+
+Reference
+---------
+
+* v4 API:
+
+  + :class:`gitlab.v4.objects.GroupEpicBoard`
+  + :class:`gitlab.v4.objects.GroupEpicBoardManager`
+  + :attr:`gitlab.v4.objects.Group.epicboards`
+  + :class:`gitlab.v4.objects.GroupEpicBoardList`
+  + :class:`gitlab.v4.objects.GroupEpicBoardListManager`
+  + :attr:`gitlab.v4.objects.GroupEpicBoard.lists`
+
+* GitLab API: https://docs.gitlab.com/api/group_epic_boards
+
+Examples
+--------
+
+List the epic boards of a group::
+
+    boards = group.epicboards.list(get_all=True)
+
+Get a single epic board::
+
+    board = group.epicboards.get(board_id)
+
+List the lists of an epic board, or get a single list::
+
+    b_lists = board.lists.list(get_all=True)
+    b_list = board.lists.get(list_id)
