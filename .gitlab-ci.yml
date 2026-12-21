@@ -12,6 +12,9 @@ include:
       runner_tags_arm64: [saas-linux-medium-arm64]
       build_args: PYTHON_FLAVOR=$FLAVOR
       destination: $CI_REGISTRY_IMAGE:$CI_COMMIT_TAG-$FLAVOR $EXTRA_TAGS
+      extra_args: >-
+        --annotation org.opencontainers.image.source=https://github.com/python-gitlab/python-gitlab
+        --annotation org.opencontainers.image.url=https://github.com/python-gitlab/python-gitlab
 
 .flavors:
   parallel:
