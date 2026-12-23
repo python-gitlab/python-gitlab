@@ -2,6 +2,35 @@
 
 All versions below are listed in reverse chronological order.
 
+## v9.1.0 (2026-12-23)
+
+### Bug Fixes
+
+- **graphql**: Raise GitlabGraphQLError instead of the gql error
+  ([`3d89ad1`](https://github.com/python-gitlab/python-gitlab/commit/3d89ad18d63a6f18c4d9cde1d529498ca9a44dd4))
+
+### Documentation
+
+- **ai_policy**: Add an AI attribution policy to CONTRIBUTING.rst
+  ([`55ed693`](https://github.com/python-gitlab/python-gitlab/commit/55ed69354ba415ed086c8d1a8b73950d8998c48b))
+
+- **contributing**: Add policy on automated AI contributions
+  ([`7eb4ec0`](https://github.com/python-gitlab/python-gitlab/commit/7eb4ec0d191284f3db096436776cab840c13fe68))
+
+### Features
+
+- **broadcast_messages**: Allow using the 'theme' API attribute
+  ([`5ecf3b6`](https://github.com/python-gitlab/python-gitlab/commit/5ecf3b6a9628fd8411f38a43cb0e70272967c4b0))
+
+- **graphql**: Paginate connections with paginate() on the client
+  ([`02d0646`](https://github.com/python-gitlab/python-gitlab/commit/02d0646f9f48a280b1d951b315726083282bd698))
+
+### Testing
+
+- **functional**: Fix nested pagination flake and link wiki docs
+  ([`9cd83ed`](https://github.com/python-gitlab/python-gitlab/commit/9cd83ed8e5434b070a3748c9b51d52bd28442ed0))
+
+
 ## v9.0.1 (2026-12-03)
 
 ### Bug Fixes
