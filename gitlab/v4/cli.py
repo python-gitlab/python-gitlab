@@ -86,7 +86,7 @@ class GitlabCLI:
             if self.mgr._from_parent_attrs:
                 for k in self.mgr._from_parent_attrs:
                     data[k] = self.parent_args[k]
-            if not issubclass(self.cls, gitlab.mixins.GetWithoutIdMixin):
+            if not issubclass(self.mgr_cls, gitlab.mixins.GetWithoutIdMixin):
                 if TYPE_CHECKING:
                     assert isinstance(self.cls._id_attr, str)
                 data[self.cls._id_attr] = self.args.pop(self.cls._id_attr)

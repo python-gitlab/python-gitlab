@@ -191,7 +191,7 @@ class ProjectMergeRequestApprovalRuleManager(
 
 
 class ProjectMergeRequestApprovalState(RESTObject):
-    pass
+    _id_attr = None
 
 
 class ProjectMergeRequestApprovalStateManager(
