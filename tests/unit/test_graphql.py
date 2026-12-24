@@ -1,9 +1,9 @@
 import json
 import pickle
 
-import httpx
+import httpx2 as httpx
+import httpx2_respx as respx
 import pytest
-import respx
 
 import gitlab
 

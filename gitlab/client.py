@@ -19,7 +19,7 @@ from gitlab import _backends, utils
 try:
     import gql
     import gql.transport.exceptions
-    import httpx
+    import httpx2 as httpx
 
     from ._backends.graphql import GitlabAsyncTransport, GitlabTransport
 
@@ -1408,7 +1408,13 @@ class GraphQL(_BaseGraphQL):
         self._http_client.close()
 
     def execute(self, request: str, *args: Any, **kwargs: Any) -> Any:
-        parsed_document = self._gql(request)
+        parsed_request = self._gql(request)
+        if "variable_values" in kwargs or "operation_name" in kwargs:
+            parsed_request = gql.GraphQLRequest(
+                parsed_request,
+                variable_values=kwargs.pop("variable_values", None),
+                operation_name=kwargs.pop("operation_name", None),
+            )
         retry = utils.Retry(
             max_retries=self._max_retries,
             obey_rate_limit=self._obey_rate_limit,
@@ -1417,7 +1423,7 @@ class GraphQL(_BaseGraphQL):
 
         while True:
             try:
-                result = self._client.execute(parsed_document, *args, **kwargs)
+                result = self._client.execute(parsed_request, *args, **kwargs)
             except gql.transport.exceptions.TransportQueryError as e:
                 raise gitlab.exceptions.GitlabGraphQLError(e.errors or []) from e
             except gql.transport.exceptions.TransportServerError as e:
@@ -1527,7 +1533,13 @@ class AsyncGraphQL(_BaseGraphQL):
         await self._http_client.aclose()
 
     async def execute(self, request: str, *args: Any, **kwargs: Any) -> Any:
-        parsed_document = self._gql(request)
+        parsed_request = self._gql(request)
+        if "variable_values" in kwargs or "operation_name" in kwargs:
+            parsed_request = gql.GraphQLRequest(
+                parsed_request,
+                variable_values=kwargs.pop("variable_values", None),
+                operation_name=kwargs.pop("operation_name", None),
+            )
         retry = utils.Retry(
             max_retries=self._max_retries,
             obey_rate_limit=self._obey_rate_limit,
@@ -1537,7 +1549,7 @@ class AsyncGraphQL(_BaseGraphQL):
         while True:
             try:
                 result = await self._client.execute_async(
-                    parsed_document, *args, **kwargs
+                    parsed_request, *args, **kwargs
                 )
             except gql.transport.exceptions.TransportQueryError as e:
                 raise gitlab.exceptions.GitlabGraphQLError(e.errors or []) from e
