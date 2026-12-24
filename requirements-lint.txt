@@ -3,12 +3,12 @@ argcomplete==2.0.0
 black==26.12.0
 commitizen==4.20.1
 flake8==7.5.0
+httpx2-respx==1.2.1
 isort==9.0.2
 mypy==2.4.1
 pylint==4.2.0
 pytest==9.2.0
 responses==0.26.3
-respx==0.23.1
 types-PyYAML==6.0.12.20261206
 types-requests==2.33.0.20261030
 types-setuptools==84.2.0.20261204
