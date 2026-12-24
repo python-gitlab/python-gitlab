@@ -1,5 +1,5 @@
 from gitlab.base import RESTObject
-from gitlab.mixins import CRUDMixin, ObjectDeleteMixin, SaveMixin
+from gitlab.mixins import CRUDMixin, ObjectDeleteMixin, RetrieveMixin, SaveMixin
 from gitlab.types import RequiredOptional
 
 __all__ = [
@@ -7,6 +7,10 @@ __all__ = [
     "GroupBoardListManager",
     "GroupBoard",
     "GroupBoardManager",
+    "GroupEpicBoardList",
+    "GroupEpicBoardListManager",
+    "GroupEpicBoard",
+    "GroupEpicBoardManager",
     "ProjectBoardList",
     "ProjectBoardListManager",
     "ProjectBoard",
@@ -37,6 +41,26 @@ class GroupBoardManager(CRUDMixin[GroupBoard]):
     _obj_cls = GroupBoard
     _from_parent_attrs = {"group_id": "id"}
     _create_attrs = RequiredOptional(required=("name",))
+
+
+class GroupEpicBoardList(RESTObject):
+    pass
+
+
+class GroupEpicBoardListManager(RetrieveMixin[GroupEpicBoardList]):
+    _path = "/groups/{group_id}/epic_boards/{board_id}/lists"
+    _obj_cls = GroupEpicBoardList
+    _from_parent_attrs = {"group_id": "group_id", "board_id": "id"}
+
+
+class GroupEpicBoard(RESTObject):
+    lists: GroupEpicBoardListManager
+
+
+class GroupEpicBoardManager(RetrieveMixin[GroupEpicBoard]):
+    _path = "/groups/{group_id}/epic_boards"
+    _obj_cls = GroupEpicBoard
+    _from_parent_attrs = {"group_id": "id"}
 
 
 class ProjectBoardList(SaveMixin, ObjectDeleteMixin, RESTObject):
