@@ -765,6 +765,7 @@ class ProjectManager(CRUDMixin[Project]):
             "auto_devops_deploy_strategy",
             "auto_devops_enabled",
             "autoclose_referenced_issues",
+            "automatic_rebase_enabled",
             "avatar",
             "build_coverage_regex",
             "build_git_strategy",
